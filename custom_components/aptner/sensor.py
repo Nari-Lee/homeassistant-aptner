@@ -702,6 +702,23 @@ def _guest_parking_latest_exit_at(
     )
 
 
+def _parking_vehicle_attributes(key: str, data: dict[str, Any]) -> dict[str, Any] | None:
+    """Expose the car number behind the last entry/exit sensors."""
+    options = {
+        "parking_vehicle_last_entry_at": (_guest_parking_latest_entry, False),
+        "parking_vehicle_last_exit_at": (_guest_parking_latest_exit, False),
+        "parking_vehicle_last_entry_at_all": (_guest_parking_latest_entry, None),
+        "parking_vehicle_last_exit_at_all": (_guest_parking_latest_exit, None),
+    }.get(key)
+    if options is None:
+        return None
+    latest_fn, include_resident = options
+    item = latest_fn(_parking_vehicle_history_payload(data), include_resident=include_resident)
+    if item is None:
+        return None
+    return {"car_number": item.get("carNo")}
+
+
 def _guest_parking_latest_event(
     payload: Any,
     *,
@@ -1678,6 +1695,10 @@ class AptnerSensor(CoordinatorEntity[AptnerDataUpdateCoordinator], SensorEntity)
             self.coordinator.data,
             self.entity_description.key,
         )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        return _parking_vehicle_attributes(self.entity_description.key, self.coordinator.data)
 
 
 class AptnerFeeBreakdownSensor(CoordinatorEntity[AptnerDataUpdateCoordinator], SensorEntity):

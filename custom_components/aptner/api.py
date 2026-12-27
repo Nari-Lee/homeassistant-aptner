@@ -374,13 +374,24 @@ class AptnerApiClient:
         return await self._request_v2("GET", "/user/household/members")
 
     async def _fetch_visit_vehicle_usage(self) -> Any:
-        if self._legacy is None:
-            return {"_error": "legacy visit context unavailable"}
-        return await self._request_legacy(
-            "GET",
-            "/visit/visit_reserve_list",
-            params={"mb_idx": self._legacy.member_idx, "page": "1"},
-        )
+        # Upcoming guest parking reservations (v2), in the shape the visit sensors read.
+        payload = await self._fetch_guest_parking()
+        today = date.today().isoformat()
+        items: list[dict[str, Any]] = []
+        for item in (payload.get("reserveList") if isinstance(payload, dict) else None) or []:
+            days = item.get("visitDateList") or [str(item.get("visitDate") or "").replace(".", "-")]
+            upcoming = sorted(day for day in days if isinstance(day, str) and day >= today)
+            if upcoming:
+                items.append(
+                    {
+                        "visit_date": upcoming[0],
+                        "car_no": item.get("carNo"),
+                        "visit_purpose": item.get("purpose"),
+                        "is_valid": "Y",
+                    }
+                )
+        items.sort(key=lambda item: item["visit_date"])
+        return {"Item": items}
 
     async def _fetch_realtor(self, kapt_code: str) -> Any:
         payload = await self._request_v2(
@@ -527,17 +538,16 @@ class AptnerApiClient:
         visit_purpose: str,
     ) -> Any:
         await self.async_initialize()
-        if self._legacy is None:
-            raise AptnerApiError("legacy visit context unavailable")
-        return await self._request_legacy(
+        # Guest parking reservations use the v2 API; it takes a date (yyyy.MM.dd) only.
+        return await self._request_v2(
             "POST",
-            "/visit/submit_visit_data",
-            form={
-                "mb_idx": self._legacy.member_idx,
-                "car_no": car_no,
-                "visitor_phone": visitor_phone,
-                "visit_date": visit_date,
-                "visit_purpose": visit_purpose,
+            "/pc/reserve/",
+            payload={
+                "visitDate": visit_date[:10].replace("-", "."),
+                "purpose": visit_purpose,
+                "carNo": car_no,
+                "days": 1,
+                "phone": visitor_phone,
             },
         )
 

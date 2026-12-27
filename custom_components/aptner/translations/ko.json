@@ -80,7 +80,7 @@
     },
     "register_visit_vehicle": {
       "name": "방문차량 등록",
-      "description": "레거시 방문 예약 API를 사용해 방문차량을 등록합니다.",
+      "description": "방문주차 예약으로 방문차량을 등록합니다.",
       "fields": {
         "entry_id": {
           "name": "엔트리 ID",
@@ -96,7 +96,7 @@
         },
         "visit_date": {
           "name": "방문 일시",
-          "description": "아파트너 API가 기대하는 형식의 방문 일시입니다."
+          "description": "방문 날짜입니다(YYYY-MM-DD). 날짜 뒤의 시간은 무시됩니다."
         },
         "visit_purpose": {
           "name": "방문 목적",

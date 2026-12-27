@@ -80,7 +80,7 @@
     },
     "register_visit_vehicle": {
       "name": "Register visit vehicle",
-      "description": "Register a visitor car using the legacy visit reservation API.",
+      "description": "Register a visitor car as a guest parking reservation.",
       "fields": {
         "entry_id": {
           "name": "Entry ID",
@@ -96,7 +96,7 @@
         },
         "visit_date": {
           "name": "Visit date",
-          "description": "Visit date in the same format expected by the Aptner API."
+          "description": "Visit date (YYYY-MM-DD). Any time after the date is ignored."
         },
         "visit_purpose": {
           "name": "Visit purpose",
