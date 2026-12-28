@@ -702,8 +702,23 @@ def _guest_parking_latest_exit_at(
     )
 
 
+def _parking_visits(payload: Any) -> list[dict[str, Any]]:
+    """List visitor car entries, newest first."""
+    items = _guest_parking_history_items(payload, include_resident=False)
+    items.sort(key=lambda item: _guest_parking_entry_timestamp(item) or datetime.min, reverse=True)
+    return [
+        {
+            "car_number": item.get("carNo"),
+            "entry_at": item.get("inDatetime"),
+            "exit_at": item.get("outDatetime"),
+            "inside": _guest_parking_is_exit(item) is False,
+        }
+        for item in items
+    ]
+
+
 def _parking_vehicle_attributes(key: str, data: dict[str, Any]) -> dict[str, Any] | None:
-    """Expose the car number behind the last entry/exit sensors."""
+    """Expose the car number behind the last entry/exit sensors, and the visitor history."""
     options = {
         "parking_vehicle_last_entry_at": (_guest_parking_latest_entry, False),
         "parking_vehicle_last_exit_at": (_guest_parking_latest_exit, False),
@@ -713,10 +728,14 @@ def _parking_vehicle_attributes(key: str, data: dict[str, Any]) -> dict[str, Any
     if options is None:
         return None
     latest_fn, include_resident = options
-    item = latest_fn(_parking_vehicle_history_payload(data), include_resident=include_resident)
+    payload = _parking_vehicle_history_payload(data)
+    item = latest_fn(payload, include_resident=include_resident)
     if item is None:
         return None
-    return {"car_number": item.get("carNo")}
+    attributes: dict[str, Any] = {"car_number": item.get("carNo")}
+    if key == "parking_vehicle_last_entry_at":
+        attributes["visits"] = _parking_visits(payload)
+    return attributes
 
 
 def _guest_parking_latest_event(
@@ -1652,6 +1671,8 @@ class AptnerSensor(CoordinatorEntity[AptnerDataUpdateCoordinator], SensorEntity)
     """Representation of an Aptner sensor."""
 
     _attr_has_entity_name = True
+    # Every poll returns the full history again, so the recorder does not need copies of it.
+    _unrecorded_attributes = frozenset({"visits"})
 
     entity_description: AptnerSensorDescription
 

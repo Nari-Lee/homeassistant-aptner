@@ -5,6 +5,7 @@
 > [lunDreame/homeassistant-aptner](https://github.com/lunDreame/homeassistant-aptner)의 포크입니다. 원본 0.1.4와 다른 점:
 >
 > - 최근 입차/출차 센서에 차량 번호 속성(`car_number`) 추가
+> - 방문차량 최근 입차 센서에 방문 기록 속성(`visits`: 차량 번호, 입차, 출차, 주차 중 여부) 추가
 > - 방문차량 등록(`aptner.register_visit_vehicle`)을 방문주차 예약 API로 변경
 > - 방문차량 예약 센서가 오늘 이후의 방문주차 예약을 기준으로 동작
 
