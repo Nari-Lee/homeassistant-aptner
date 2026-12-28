@@ -101,6 +101,10 @@
         "visit_purpose": {
           "name": "Visit purpose",
           "description": "Purpose text for the visit."
+        },
+        "days": {
+          "name": "Days",
+          "description": "Number of days to stay, counting the entry date (1-30)."
         }
       }
     },

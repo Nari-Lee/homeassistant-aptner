@@ -536,9 +536,11 @@ class AptnerApiClient:
         visitor_phone: str,
         visit_date: str,
         visit_purpose: str,
+        days: int,
     ) -> Any:
         await self.async_initialize()
-        # Guest parking reservations use the v2 API; it takes a date (yyyy.MM.dd) only.
+        # Guest parking reservations use the v2 API; it takes the entry date (yyyy.MM.dd)
+        # and the number of days, counting the entry date.
         return await self._request_v2(
             "POST",
             "/pc/reserve/",
@@ -546,7 +548,7 @@ class AptnerApiClient:
                 "visitDate": visit_date[:10].replace("-", "."),
                 "purpose": visit_purpose,
                 "carNo": car_no,
-                "days": 1,
+                "days": days,
                 "phone": visitor_phone,
             },
         )

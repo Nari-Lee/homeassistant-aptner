@@ -73,6 +73,14 @@ register_visit_vehicle:
       required: true
       selector:
         text:
+    days:
+      required: false
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 30
+          mode: box
 
 cancel_visit_vehicle:
   fields:

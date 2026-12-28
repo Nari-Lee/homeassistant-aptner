@@ -101,6 +101,10 @@
         "visit_purpose": {
           "name": "방문 목적",
           "description": "방문 목적 텍스트입니다."
+        },
+        "days": {
+          "name": "방문 일수",
+          "description": "입차일을 포함해 머무는 날수입니다(1~30)."
         }
       }
     },

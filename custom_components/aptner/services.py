@@ -51,6 +51,7 @@ SERVICE_REGISTER_VISIT_VEHICLE_SCHEMA = SERVICE_BASE_SCHEMA.extend(
         vol.Required("visitor_phone"): str,
         vol.Required("visit_date"): str,
         vol.Required("visit_purpose"): str,
+        vol.Optional("days", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
     }
 )
 
@@ -114,6 +115,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
             visitor_phone=call.data["visitor_phone"],
             visit_date=call.data["visit_date"],
             visit_purpose=call.data["visit_purpose"],
+            days=call.data["days"],
         )
         await coordinator.async_request_refresh()
 
