@@ -1176,6 +1176,23 @@ def _parse_visit_date(value: Any) -> date | None:
     return None
 
 
+def _visit_reservation_attributes(payload: Any) -> dict[str, Any] | None:
+    if _error_text(payload):
+        return None
+    return {
+        "reservations": [
+            {
+                "id": item.get("id"),
+                "car_number": item.get("car_no"),
+                "start_date": item.get("start_date"),
+                "end_date": item.get("end_date"),
+                "purpose": item.get("visit_purpose"),
+            }
+            for item in _visit_valid_items(payload)
+        ]
+    }
+
+
 def _visit_next_item(payload: Any) -> dict[str, Any] | None:
     if _error_text(payload):
         return None
@@ -1671,8 +1688,8 @@ class AptnerSensor(CoordinatorEntity[AptnerDataUpdateCoordinator], SensorEntity)
     """Representation of an Aptner sensor."""
 
     _attr_has_entity_name = True
-    # Every poll returns the full history again, so the recorder does not need copies of it.
-    _unrecorded_attributes = frozenset({"visits"})
+    # Every poll returns the full lists again, so the recorder does not need copies of them.
+    _unrecorded_attributes = frozenset({"visits", "reservations"})
 
     entity_description: AptnerSensorDescription
 
@@ -1719,6 +1736,8 @@ class AptnerSensor(CoordinatorEntity[AptnerDataUpdateCoordinator], SensorEntity)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.key == "visit_vehicle_valid_count":
+            return _visit_reservation_attributes(self.coordinator.data.get("visit_vehicle_usage"))
         return _parking_vehicle_attributes(self.entity_description.key, self.coordinator.data)
 
 

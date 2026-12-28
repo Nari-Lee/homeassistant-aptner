@@ -118,7 +118,7 @@
         },
         "visit_reserve_idx": {
           "name": "Visit reservation ID",
-          "description": "The legacy visitor reservation ID to cancel."
+          "description": "The guest parking reservation ID to cancel (`id` in the `reservations` attribute)."
         }
       }
     }

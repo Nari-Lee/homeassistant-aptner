@@ -57,7 +57,7 @@ SERVICE_REGISTER_VISIT_VEHICLE_SCHEMA = SERVICE_BASE_SCHEMA.extend(
 
 SERVICE_CANCEL_VISIT_VEHICLE_SCHEMA = SERVICE_BASE_SCHEMA.extend(
     {
-        vol.Required("visit_reserve_idx"): cv.string,
+        vol.Required("visit_reserve_idx"): cv.positive_int,
     }
 )
 

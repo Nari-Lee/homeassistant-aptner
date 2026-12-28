@@ -118,7 +118,7 @@
         },
         "visit_reserve_idx": {
           "name": "방문 예약 ID",
-          "description": "취소할 레거시 방문 예약 ID입니다."
+          "description": "취소할 방문주차 예약 ID입니다(`reservations` 속성의 `id`)."
         }
       }
     }

@@ -380,11 +380,15 @@ class AptnerApiClient:
         items: list[dict[str, Any]] = []
         for item in (payload.get("reserveList") if isinstance(payload, dict) else None) or []:
             days = item.get("visitDateList") or [str(item.get("visitDate") or "").replace(".", "-")]
-            upcoming = sorted(day for day in days if isinstance(day, str) and day >= today)
+            days = sorted(day for day in days if isinstance(day, str))
+            upcoming = [day for day in days if day >= today]
             if upcoming:
                 items.append(
                     {
+                        "id": item.get("visitReserveIdx"),
                         "visit_date": upcoming[0],
+                        "start_date": days[0],
+                        "end_date": days[-1],
                         "car_no": item.get("carNo"),
                         "visit_purpose": item.get("purpose"),
                         "is_valid": "Y",
@@ -553,15 +557,9 @@ class AptnerApiClient:
             },
         )
 
-    async def async_cancel_visit_vehicle(self, *, visit_reserve_idx: str) -> Any:
+    async def async_cancel_visit_vehicle(self, *, visit_reserve_idx: int) -> Any:
         await self.async_initialize()
-        if self._legacy is None:
-            raise AptnerApiError("legacy visit context unavailable")
-        return await self._request_legacy(
-            "GET",
-            "/visit/cancel_visit_reserve",
-            params={"visit_reserve_idx": visit_reserve_idx},
-        )
+        return await self._request_v2("DELETE", f"/pc/reserve/{visit_reserve_idx}")
 
     def _build_v2_headers(self, *, include_auth: bool) -> dict[str, str]:
         headers = {
